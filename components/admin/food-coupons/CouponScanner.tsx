@@ -220,7 +220,7 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
           }`}
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
               {result.outcome === "redeemed" ? (
                 <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
               ) : result.outcome === "already_redeemed" ? (
@@ -229,11 +229,11 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
                 <XCircle className="mt-0.5 h-6 w-6 shrink-0 text-rose-600 dark:text-rose-400" />
               )}
 
-              <div className="space-y-1 text-xs">
+              <div className="min-w-0 flex-1 space-y-1 break-words text-xs">
                 <p className="text-base font-semibold">{result.message}</p>
                 {result.coupon && (
                   <>
-                    <p className="text-sm font-medium">
+                    <p className="break-all text-sm font-medium">
                       {result.coupon.participantName} (
                       {result.coupon.participantEmail})
                     </p>
@@ -270,7 +270,7 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="min-w-0 space-y-3 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
@@ -300,7 +300,7 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
 
           <div
             id={scannerElementId}
-            className="min-h-[240px] overflow-hidden rounded-md border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950"
+            className="min-h-[240px] w-full overflow-hidden rounded-md border border-zinc-200 bg-zinc-50 [&_video]:!h-auto [&_video]:!max-w-full dark:border-zinc-800 dark:bg-zinc-950"
           />
 
           {cameraError && (
@@ -310,7 +310,7 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
           )}
         </div>
 
-        <div className="space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="min-w-0 space-y-4 rounded-lg border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
           <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
             Manual Code Verification
           </h2>
@@ -319,13 +319,16 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
             camera cannot read the screen.
           </p>
 
-          <form onSubmit={handleManualSubmit} className="flex gap-2">
+          <form
+            onSubmit={handleManualSubmit}
+            className="flex flex-col gap-2 sm:flex-row"
+          >
             <input
               type="text"
               value={manualCode}
               onChange={(e) => setManualCode(e.target.value)}
               placeholder="SC-XXXXXX or QR token"
-              className="flex-1 rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-sm text-zinc-900 placeholder:font-sans placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              className="min-w-0 flex-1 rounded-md border border-zinc-200 bg-white px-3 py-1.5 font-mono text-sm text-zinc-900 placeholder:font-sans placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
             />
             <button
               type="submit"

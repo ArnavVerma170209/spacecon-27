@@ -35,7 +35,7 @@ export function AdminShell({ navItems, children }: AdminShellProps) {
           title={activeItem?.label ?? "Admin"}
           onOpenMobile={() => setMobileOpen(true)}
         />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
             {children}
           </main>
