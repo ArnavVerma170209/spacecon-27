@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventWorkspace } from "@/components/admin/events/EventWorkspace";
+import { getEventBracketMatches } from "@/lib/admin/event-brackets";
+import { getEventRoundEntries } from "@/lib/admin/event-rounds";
 import { getFixedEventBySlug } from "@/lib/admin/events";
 import { getEventStoreRecord } from "@/lib/admin/events-store";
 
@@ -25,8 +27,20 @@ async function EventWorkspaceLoader({ slug }: { slug: string }) {
     notFound();
   }
 
-  const initialRecord = await getEventStoreRecord(event.slug);
-  return <EventWorkspace event={event} initialRecord={initialRecord} />;
+  const [initialRecord, initialRoundEntries, initialBracketMatches] =
+    await Promise.all([
+      getEventStoreRecord(event.slug),
+      getEventRoundEntries(event.slug),
+      getEventBracketMatches(event.slug),
+    ]);
+  return (
+    <EventWorkspace
+      event={event}
+      initialRecord={initialRecord}
+      initialRoundEntries={initialRoundEntries}
+      initialBracketMatches={initialBracketMatches}
+    />
+  );
 }
 
 export default async function AdminEventDetailPage({

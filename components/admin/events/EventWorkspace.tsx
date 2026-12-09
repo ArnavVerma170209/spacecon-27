@@ -3,20 +3,30 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import type { EventBracketMatch } from "@/lib/admin/event-brackets";
+import type { EventRoundEntry } from "@/lib/admin/event-rounds";
 import type { FixedEvent } from "@/lib/admin/events";
 import type { EventStoreRecord } from "@/lib/admin/events-store";
 import { EventRegistrationsSection } from "./EventRegistrationsSection";
+import { EventRoundsSection } from "./EventRoundsSection";
 import { EventWinnersSection } from "./EventWinnersSection";
 import { UnstopCsvUploader } from "./UnstopCsvUploader";
 
-type TabId = "winners" | "registrations" | "upload";
+type TabId = "winners" | "registrations" | "rounds" | "upload";
 
 interface EventWorkspaceProps {
   event: FixedEvent;
   initialRecord: EventStoreRecord;
+  initialRoundEntries: EventRoundEntry[];
+  initialBracketMatches: EventBracketMatch[];
 }
 
-export function EventWorkspace({ event, initialRecord }: EventWorkspaceProps) {
+export function EventWorkspace({
+  event,
+  initialRecord,
+  initialRoundEntries,
+  initialBracketMatches,
+}: EventWorkspaceProps) {
   const [record, setRecord] = useState<EventStoreRecord>(initialRecord);
   const [activeTab, setActiveTab] = useState<TabId>("winners");
 
@@ -26,6 +36,7 @@ export function EventWorkspace({ event, initialRecord }: EventWorkspaceProps) {
       id: "registrations",
       label: `Registrations (${record.registrations.length})`,
     },
+    { id: "rounds", label: "Live Rounds" },
     { id: "upload", label: "Upload Unstop CSV" },
   ];
 
@@ -79,6 +90,19 @@ export function EventWorkspace({ event, initialRecord }: EventWorkspaceProps) {
           eventSlug={event.slug}
           registrations={record.registrations}
           onRecordUpdated={setRecord}
+          onWinnersSaved={(updated) => {
+            setRecord(updated);
+            setActiveTab("winners");
+          }}
+        />
+      )}
+
+      {activeTab === "rounds" && (
+        <EventRoundsSection
+          eventSlug={event.slug}
+          registrationsCount={record.registrations.length}
+          initialEntries={initialRoundEntries}
+          initialBracketMatches={initialBracketMatches}
           onWinnersSaved={(updated) => {
             setRecord(updated);
             setActiveTab("winners");

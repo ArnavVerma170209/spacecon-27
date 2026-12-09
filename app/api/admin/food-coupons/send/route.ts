@@ -1,7 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getCurrentAdminSession } from "@/lib/admin/admins";
-import { sendFoodCouponEmail } from "@/lib/admin/email/send-coupon-email";
+import {
+  getMailTransportConfigError,
+  sendFoodCouponEmail,
+} from "@/lib/admin/email/send-coupon-email";
 import {
   createFoodCampaign,
   getCouponsForMealKey,
@@ -43,15 +46,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) {
-    return NextResponse.json(
-      {
-        error:
-          "Missing RESEND_API_KEY in .env.local. Add it before sending coupon emails.",
-      },
-      { status: 400 }
-    );
+  const configError = getMailTransportConfigError();
+  if (configError) {
+    return NextResponse.json({ error: configError }, { status: 400 });
   }
 
   const body = (await request.json()) as {
@@ -61,6 +58,7 @@ export async function POST(request: Request) {
     customMessage?: string;
     accentColor?: string;
     recipients?: SendRecipientInput[];
+    skipDashboardRefresh?: boolean;
   };
 
   const title = body.title?.trim() ?? "";
@@ -106,6 +104,14 @@ export async function POST(request: Request) {
 
   const skippedCount = dedupedRecipients.length - eligibleRecipients.length;
   if (eligibleRecipients.length === 0) {
+    if (body.skipDashboardRefresh) {
+      return NextResponse.json({
+        sentCount: 0,
+        failedCount: 0,
+        skippedCount,
+        firstErrorMessage: null,
+      });
+    }
     const dashboard = await getFoodCouponsDashboardData();
     return NextResponse.json({
       sentCount: 0,
@@ -136,7 +142,6 @@ export async function POST(request: Request) {
     const shortCode = existing?.shortCode ?? generateShortCode();
 
     const delivery = await sendFoodCouponEmail({
-      resendApiKey,
       to: recipient.email,
       subject,
       participantName: recipient.name || recipient.teamName || recipient.email,
@@ -170,6 +175,15 @@ export async function POST(request: Request) {
       participantEmail: recipient.email,
       emailStatus: delivery.ok ? "sent" : "failed",
       issuedBy: adminEmail,
+    });
+  }
+
+  if (body.skipDashboardRefresh) {
+    return NextResponse.json({
+      sentCount,
+      failedCount,
+      skippedCount,
+      firstErrorMessage,
     });
   }
 

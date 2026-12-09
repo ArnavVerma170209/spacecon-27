@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentAdminSession } from "@/lib/admin/admins";
-import { sendFoodCouponEmail } from "@/lib/admin/email/send-coupon-email";
+import {
+  getMailTransportConfigError,
+  sendFoodCouponEmail,
+} from "@/lib/admin/email/send-coupon-email";
 import { getFixedEventBySlug } from "@/lib/admin/events";
 import {
   getCouponWithCampaignById,
@@ -20,12 +23,9 @@ export async function POST(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) {
-    return NextResponse.json(
-      { error: "Missing RESEND_API_KEY in .env.local." },
-      { status: 400 }
-    );
+  const configError = getMailTransportConfigError();
+  if (configError) {
+    return NextResponse.json({ error: configError }, { status: 400 });
   }
 
   const { id } = await context.params;
@@ -46,7 +46,6 @@ export async function POST(
     getFixedEventBySlug(coupon.eventSlug)?.name ?? coupon.eventSlug;
 
   const delivery = await sendFoodCouponEmail({
-    resendApiKey,
     to: coupon.participantEmail,
     subject: campaign?.subject ?? `Your ${coupon.campaignTitle} QR Coupon`,
     participantName: coupon.participantName,

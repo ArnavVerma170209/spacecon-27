@@ -119,7 +119,7 @@ export function CouponScanner({ coupons, onRedeemed }: CouponScannerProps) {
         if (pauseCameraOnRead) {
           resumeTimerRef.current = setTimeout(() => {
             resumeCamera();
-          }, 2500);
+          }, 1500);
         }
       }
     },

@@ -22,6 +22,7 @@ interface CouponComposerProps {
 }
 
 const ACCENT_PRESETS = ["#18181b", "#1d4ed8", "#047857", "#b45309", "#be123c"];
+const SEND_CHUNK_SIZE = 20;
 const MEAL_PRESETS = [
   "Day 1 Lunch",
   "Day 1 Snacks",
@@ -65,6 +66,12 @@ export function CouponComposer({
   const [showPreview, setShowPreview] = useState(false);
 
   const [sending, setSending] = useState(false);
+  const [sendProgress, setSendProgress] = useState<{
+    processed: number;
+    total: number;
+    batchIndex: number;
+    totalBatches: number;
+  } | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
     text: string;
@@ -179,63 +186,103 @@ export function CouponComposer({
     }
 
     setSending(true);
+    setSendProgress(null);
+
+    const chunks: FoodRecipientCandidate[][] = [];
+    for (let i = 0; i < selectedRecipients.length; i += SEND_CHUNK_SIZE) {
+      chunks.push(selectedRecipients.slice(i, i + SEND_CHUNK_SIZE));
+    }
+
+    let totalSent = 0;
+    let totalFailed = 0;
+    let totalSkipped = 0;
+    let firstErrorMessage: string | null = null;
+    let processed = 0;
+
     try {
-      const res = await fetch("/api/admin/food-coupons/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          eventSlug: eventFilter,
-          subject,
-          customMessage,
-          accentColor,
-          recipients: selectedRecipients,
-        }),
-      });
+      for (let idx = 0; idx < chunks.length; idx++) {
+        const chunk = chunks[idx];
+        const isLastChunk = idx === chunks.length - 1;
 
-      const data = (await res.json()) as {
-        error?: string;
-        sentCount?: number;
-        failedCount?: number;
-        skippedCount?: number;
-        firstErrorMessage?: string | null;
-        campaigns?: FoodCampaignRecord[];
-        coupons?: FoodCouponRecord[];
-        recipients?: FoodRecipientCandidate[];
-      };
-
-      if (!res.ok) {
-        throw new Error(data.error ?? "Failed to send coupon emails");
-      }
-
-      if (data.campaigns && data.coupons && data.recipients) {
-        onSent({
-          campaigns: data.campaigns,
-          coupons: data.coupons,
-          recipients: data.recipients,
+        setSendProgress({
+          processed,
+          total: selectedRecipients.length,
+          batchIndex: idx + 1,
+          totalBatches: chunks.length,
         });
+
+        const res = await fetch("/api/admin/food-coupons/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title,
+            eventSlug: eventFilter,
+            subject,
+            customMessage,
+            accentColor,
+            recipients: chunk,
+            skipDashboardRefresh: !isLastChunk,
+          }),
+        });
+
+        const data = (await res.json()) as {
+          error?: string;
+          sentCount?: number;
+          failedCount?: number;
+          skippedCount?: number;
+          firstErrorMessage?: string | null;
+          campaigns?: FoodCampaignRecord[];
+          coupons?: FoodCouponRecord[];
+          recipients?: FoodRecipientCandidate[];
+        };
+
+        if (!res.ok) {
+          throw new Error(data.error ?? "Failed to send coupon emails");
+        }
+
+        totalSent += data.sentCount ?? 0;
+        totalFailed += data.failedCount ?? 0;
+        totalSkipped += data.skippedCount ?? 0;
+        firstErrorMessage ??= data.firstErrorMessage ?? null;
+        processed += chunk.length;
+
+        setSendProgress({
+          processed,
+          total: selectedRecipients.length,
+          batchIndex: idx + 1,
+          totalBatches: chunks.length,
+        });
+
+        if (isLastChunk && data.campaigns && data.coupons && data.recipients) {
+          onSent({
+            campaigns: data.campaigns,
+            coupons: data.coupons,
+            recipients: data.recipients,
+          });
+        }
       }
 
       setSelectedKeys({});
-      const sentCount = data.sentCount ?? 0;
-      const failedCount = data.failedCount ?? 0;
-      const skippedCount = data.skippedCount ?? 0;
-      const parts = [`Sent ${sentCount}`];
-      if (failedCount > 0) parts.push(`failed ${failedCount}`);
-      if (skippedCount > 0) parts.push(`skipped ${skippedCount} already sent`);
-      if (data.firstErrorMessage) parts.push(`(${data.firstErrorMessage})`);
+      const parts = [`Sent ${totalSent}`];
+      if (totalFailed > 0) parts.push(`failed ${totalFailed}`);
+      if (totalSkipped > 0) parts.push(`skipped ${totalSkipped} already sent`);
+      if (firstErrorMessage) parts.push(`(${firstErrorMessage})`);
 
       setStatusMessage({
-        type: failedCount > 0 && sentCount === 0 ? "error" : "success",
+        type: totalFailed > 0 && totalSent === 0 ? "error" : "success",
         text: parts.join(", ") + ".",
       });
     } catch (err) {
+      const prefix = totalSent > 0 ? `Sent ${totalSent} before stopping: ` : "";
       setStatusMessage({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to send emails",
+        text:
+          prefix +
+          (err instanceof Error ? err.message : "Failed to send emails"),
       });
     } finally {
       setSending(false);
+      setSendProgress(null);
     }
   }
 
@@ -363,12 +410,35 @@ export function CouponComposer({
           >
             <Mail className="h-3.5 w-3.5" />
             <span>
-              {sending
-                ? "Sending..."
-                : `Send QR Coupons (${selectedRecipients.length})`}
+              {sending && sendProgress
+                ? `Sending batch ${sendProgress.batchIndex}/${sendProgress.totalBatches}...`
+                : sending
+                  ? "Sending..."
+                  : `Send QR Coupons (${selectedRecipients.length})`}
             </span>
           </button>
         </div>
+
+        {sendProgress && (
+          <div className="space-y-1.5">
+            <div className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
+              <span>
+                Batch {sendProgress.batchIndex} of {sendProgress.totalBatches}
+              </span>
+              <span>
+                {sendProgress.processed} / {sendProgress.total}
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+              <div
+                className="h-full bg-zinc-900 transition-all dark:bg-zinc-100"
+                style={{
+                  width: `${Math.round((sendProgress.processed / sendProgress.total) * 100)}%`,
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {statusMessage && (
           <p

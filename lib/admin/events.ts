@@ -7,7 +7,7 @@ export interface FixedEvent {
 export const FIXED_EVENTS: FixedEvent[] = [
   { id: 1, slug: "dark-matter-mystery-moriarity-files", name: "Dark Matter Mystery/Moriarity Files (Detective Game)" },
   { id: 2, slug: "gaias-gauntlet-obstacle-run-trajectory", name: "Gaia's Gauntlet/Obstacle Run/ Trajectory" },
-  { id: 3, slug: "ather-arena", name: "Ather Arena (Gaming event)" },
+  { id: 3, slug: "aether-arena", name: "Aether Arena (Gaming event)" },
   { id: 4, slug: "num-syndicate", name: "Num Syndicate (Poker)" },
   { id: 5, slug: "electra-protocol", name: "Electra Protocol" },
   { id: 6, slug: "elemental-odyssey", name: "Elemental Odyssey" },
@@ -20,7 +20,7 @@ export const FIXED_EVENTS: FixedEvent[] = [
   { id: 13, slug: "integration-bee", name: "Integration Bee" },
   { id: 14, slug: "zero-g-auction", name: "Zero-G Auction" },
   { id: 15, slug: "mute-orbit", name: "Mute Orbit (DumbCharades)" },
-  { id: 16, slug: "observable-minds-five-blind-fates", name: "Observable minds/Five Blind Fates" },
+  { id: 16, slug: "mind-audit-five-blind-fates", name: "Mind Audit/Five Blind Fates" },
 ];
 
 export function getFixedEventBySlug(slug: string): FixedEvent | undefined {
