@@ -472,3 +472,28 @@ export async function updateFoodCouponStatus(
     throw new Error(`Failed to update coupon status: ${error.message}`);
   }
 }
+
+export async function resetFoodCouponSystem(): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  const nilUuid = "00000000-0000-0000-0000-000000000000";
+
+  const { error: couponsError } = await supabase
+    .from("food_coupons")
+    .delete()
+    .neq("id", nilUuid);
+
+  if (couponsError) {
+    throw new Error(`Failed to clear food coupons: ${couponsError.message}`);
+  }
+
+  const { error: campaignsError } = await supabase
+    .from("food_campaigns")
+    .delete()
+    .neq("id", nilUuid);
+
+  if (campaignsError) {
+    throw new Error(
+      `Failed to clear food campaigns: ${campaignsError.message}`
+    );
+  }
+}

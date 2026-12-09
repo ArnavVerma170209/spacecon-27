@@ -70,7 +70,10 @@ export function FoodCouponsWorkspace({
       )}
 
       {activeTab === "scan" && (
-        <CouponScanner onRedeemed={() => void refreshDashboard()} />
+        <CouponScanner
+          coupons={data.coupons}
+          onRedeemed={refreshDashboard}
+        />
       )}
 
       {activeTab === "log" && (
