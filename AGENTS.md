@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:project-ui-rules -->
+
+## Admin Panel UI Rules
+
+- Never use em dashes (`—`) anywhere in the admin panel UI, labels, placeholders, or copy. Use a plain hyphen (`-`), colon (`:`), or `"None"` / `"N/A"` instead.
+
+<!-- END:project-ui-rules -->
