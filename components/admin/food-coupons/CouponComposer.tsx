@@ -14,15 +14,16 @@ import type {
 interface CouponComposerProps {
   recipients: FoodRecipientCandidate[];
   coupons: FoodCouponRecord[];
+  missingEmailCount?: number;
   onSent: (payload: {
     campaigns: FoodCampaignRecord[];
     coupons: FoodCouponRecord[];
     recipients: FoodRecipientCandidate[];
+    missingEmailCount?: number;
   }) => void;
 }
 
-const ACCENT_PRESETS = ["#18181b", "#1d4ed8", "#047857", "#b45309", "#be123c"];
-const SEND_CHUNK_SIZE = 20;
+const SEND_CHUNK_SIZE = 8;
 const MEAL_PRESETS = [
   "Day 1 Lunch",
   "Day 1 Snacks",
@@ -49,6 +50,7 @@ function isRecipientLocked(existing?: FoodCouponRecord): boolean {
 export function CouponComposer({
   recipients,
   coupons,
+  missingEmailCount = 0,
   onSent,
 }: CouponComposerProps) {
   const [eventFilter, setEventFilter] = useState("all");
@@ -61,7 +63,6 @@ export function CouponComposer({
   const [customMessage, setCustomMessage] = useState(
     "Show the QR code below at the food counter to claim your meal. Each coupon is valid for one-time use."
   );
-  const [accentColor, setAccentColor] = useState("#18181b");
   const [previewQrUrl, setPreviewQrUrl] = useState("");
   const [showPreview, setShowPreview] = useState(false);
 
@@ -78,9 +79,59 @@ export function CouponComposer({
   } | null>(null);
 
   useEffect(() => {
-    QRCode.toDataURL("SAMPLE-COUPON-PREVIEW", { width: 200, margin: 1 })
-      .then(setPreviewQrUrl)
-      .catch(() => setPreviewQrUrl(""));
+    let cancelled = false;
+    async function buildPreviewQr() {
+      try {
+        const qrDataUrl = await QRCode.toDataURL("SAMPLE-COUPON-PREVIEW", {
+          width: 240,
+          margin: 2,
+          errorCorrectionLevel: "H",
+        });
+
+        const qrImg = new Image();
+        qrImg.src = qrDataUrl;
+        await new Promise<void>((resolve, reject) => {
+          qrImg.onload = () => resolve();
+          qrImg.onerror = () => reject(new Error("QR load failed"));
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = qrImg.width;
+        canvas.height = qrImg.height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          if (!cancelled) setPreviewQrUrl(qrDataUrl);
+          return;
+        }
+        ctx.drawImage(qrImg, 0, 0);
+
+        const logoImg = new Image();
+        logoImg.src = "/SpaceCon_logo_whitebg.png";
+        await new Promise<void>((resolve) => {
+          logoImg.onload = () => {
+            const boxSize = Math.round(canvas.width * 0.24);
+            const pad = 4;
+            const x = Math.round((canvas.width - boxSize) / 2);
+            const y = Math.round((canvas.height - boxSize) / 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(x - pad, y - pad, boxSize + pad * 2, boxSize + pad * 2);
+            ctx.drawImage(logoImg, x, y, boxSize, boxSize);
+            resolve();
+          };
+          logoImg.onerror = () => resolve();
+        });
+
+        if (!cancelled) {
+          setPreviewQrUrl(canvas.toDataURL("image/png"));
+        }
+      } catch {
+        if (!cancelled) setPreviewQrUrl("");
+      }
+    }
+    void buildPreviewQr();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const currentMealKey = useMemo(() => toMealKey(title), [title]);
@@ -107,12 +158,30 @@ export function CouponComposer({
           byEvent
             .reduce((map, item) => {
               const emailKey = item.email.trim().toLowerCase();
-              if (!map.has(emailKey)) map.set(emailKey, item);
+              const existing = map.get(emailKey);
+              if (!existing) {
+                map.set(emailKey, {
+                  ...item,
+                  eventSlugs: [item.eventSlug],
+                  eventNames: [item.eventName],
+                });
+              } else {
+                if (!existing.eventSlugs.includes(item.eventSlug)) {
+                  existing.eventSlugs.push(item.eventSlug);
+                  existing.eventNames.push(item.eventName);
+                }
+              }
               return map;
-            }, new Map<string, FoodRecipientCandidate>())
+            }, new Map<string, FoodRecipientCandidate & { eventSlugs: string[]; eventNames: string[] }>())
             .values()
-        )
-      : byEvent;
+        ).map((item) => ({
+          ...item,
+          eventName: item.eventNames.join(", "),
+        }))
+      : byEvent.map((item) => ({
+          ...item,
+          eventSlugs: [item.eventSlug],
+        }));
 
     const q = query.trim().toLowerCase();
     if (!q) return deduped;
@@ -160,16 +229,15 @@ export function CouponComposer({
       eventName: sample?.eventName ?? "SpaceCon Event",
       campaignTitle: title || "Food Coupon",
       customMessage: customMessage || "Present this QR code at the counter.",
-      accentColor,
       shortCode: "SC-A1B2C3",
       qrImageSrc: previewQrUrl,
+      headerLogoSrc: "/SpaceCon_logo_blackbg.png",
     });
   }, [
     selectedRecipients,
     visibleRecipients,
     title,
     customMessage,
-    accentColor,
     previewQrUrl,
   ]);
 
@@ -219,7 +287,6 @@ export function CouponComposer({
             eventSlug: eventFilter,
             subject,
             customMessage,
-            accentColor,
             recipients: chunk,
             skipDashboardRefresh: !isLastChunk,
           }),
@@ -234,6 +301,7 @@ export function CouponComposer({
           campaigns?: FoodCampaignRecord[];
           coupons?: FoodCouponRecord[];
           recipients?: FoodRecipientCandidate[];
+          missingEmailCount?: number;
         };
 
         if (!res.ok) {
@@ -258,6 +326,7 @@ export function CouponComposer({
             campaigns: data.campaigns,
             coupons: data.coupons,
             recipients: data.recipients,
+            missingEmailCount: data.missingEmailCount,
           });
         }
       }
@@ -375,34 +444,7 @@ export function CouponComposer({
           />
         </label>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
-              Header Color:
-            </span>
-            {ACCENT_PRESETS.map((color) => (
-              <button
-                key={color}
-                type="button"
-                onClick={() => setAccentColor(color)}
-                aria-label={`Select color ${color}`}
-                className={`h-6 w-6 rounded-full border ${
-                  accentColor === color
-                    ? "ring-2 ring-zinc-900 ring-offset-1 dark:ring-zinc-100"
-                    : "border-zinc-300 dark:border-zinc-700"
-                }`}
-                style={{ backgroundColor: color }}
-              />
-            ))}
-            <input
-              type="color"
-              value={accentColor}
-              onChange={(e) => setAccentColor(e.target.value)}
-              aria-label="Custom header color"
-              className="h-6 w-8 cursor-pointer rounded border border-zinc-200 bg-transparent p-0 dark:border-zinc-700"
-            />
-          </div>
-
+        <div className="flex justify-end">
           <button
             type="submit"
             disabled={sending || selectedRecipients.length === 0}
@@ -492,6 +534,13 @@ export function CouponComposer({
               />
               Deduplicate by email
             </label>
+            {missingEmailCount > 0 && (
+              <span className="text-xs text-amber-600 dark:text-amber-400">
+                {missingEmailCount} registered{" "}
+                {missingEmailCount === 1 ? "member has" : "members have"} no
+                email
+              </span>
+            )}
           </div>
 
           <div className="relative w-full sm:w-60">

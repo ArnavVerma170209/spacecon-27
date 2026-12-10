@@ -25,6 +25,7 @@ export interface FoodCouponRecord {
   token: string;
   shortCode: string;
   eventSlug: string;
+  eventSlugs: string[];
   regId: string;
   teamName: string;
   participantName: string;
@@ -80,6 +81,7 @@ interface CouponRow {
   token: string;
   short_code: string;
   event_slug: string;
+  event_slugs: string[] | null;
   reg_id: string;
   team_name: string;
   participant_name: string;
@@ -123,6 +125,12 @@ function mapCouponRow(row: CouponRow): FoodCouponRecord {
     token: row.token,
     shortCode: row.short_code,
     eventSlug: row.event_slug,
+    eventSlugs:
+      Array.isArray(row.event_slugs) && row.event_slugs.length > 0
+        ? row.event_slugs
+        : row.event_slug
+          ? [row.event_slug]
+          : [],
     regId: row.reg_id,
     teamName: row.team_name,
     participantName: row.participant_name,
@@ -140,6 +148,7 @@ export async function getFoodCouponsDashboardData(): Promise<{
   campaigns: FoodCampaignRecord[];
   coupons: FoodCouponRecord[];
   recipients: FoodRecipientCandidate[];
+  missingEmailCount: number;
 }> {
   const supabase = getSupabaseAdmin();
 
@@ -152,7 +161,7 @@ export async function getFoodCouponsDashboardData(): Promise<{
       .from("food_coupons")
       .select("*")
       .order("sent_at", { ascending: false })
-      .limit(1000),
+      .range(0, 4999),
     supabase
       .from("event_registrations")
       .select("id, event_slug, reg_id, team_name, members")
@@ -174,6 +183,8 @@ export async function getFoodCouponsDashboardData(): Promise<{
   }
 
   const recipients: FoodRecipientCandidate[] = [];
+  let missingEmailCount = 0;
+
   for (const row of regsRes.data ?? []) {
     const eventSlug = row.event_slug as string;
     const eventName = getFixedEventBySlug(eventSlug)?.name ?? eventSlug;
@@ -185,7 +196,10 @@ export async function getFoodCouponsDashboardData(): Promise<{
 
     members.forEach((member, idx) => {
       const email = member.email?.trim();
-      if (!email) return;
+      if (!email) {
+        missingEmailCount += 1;
+        return;
+      }
       recipients.push({
         key: `${eventSlug}:${row.id}:${idx}:${email.toLowerCase()}`,
         eventSlug,
@@ -203,6 +217,7 @@ export async function getFoodCouponsDashboardData(): Promise<{
     campaigns: ((campaignsRes.data ?? []) as CampaignRow[]).map(mapCampaignRow),
     coupons: ((couponsRes.data ?? []) as CouponRow[]).map(mapCouponRow),
     recipients,
+    missingEmailCount,
   };
 }
 
@@ -298,21 +313,26 @@ export async function upsertFoodCoupon(input: {
   token: string;
   shortCode: string;
   eventSlug: string;
+  eventSlugs: string[];
   regId: string;
   teamName: string;
   participantName: string;
   participantEmail: string;
   emailStatus: FoodEmailStatus;
   issuedBy: string;
-}): Promise<void> {
+}): Promise<"saved" | "skipped_duplicate"> {
   const supabase = getSupabaseAdmin();
   const normalizedEmail = input.participantEmail.trim().toLowerCase();
+  const uniqueSlugs = Array.from(
+    new Set([input.eventSlug, ...input.eventSlugs].filter(Boolean))
+  );
 
   if (input.existingId) {
     const { error } = await supabase
       .from("food_coupons")
       .update({
         email_status: input.emailStatus,
+        event_slugs: uniqueSlugs,
         sent_at: new Date().toISOString(),
         issued_by: input.issuedBy,
       })
@@ -321,7 +341,7 @@ export async function upsertFoodCoupon(input: {
     if (error) {
       throw new Error(`Failed to update coupon delivery: ${error.message}`);
     }
-    return;
+    return "saved";
   }
 
   const { error } = await supabase.from("food_coupons").insert({
@@ -331,6 +351,7 @@ export async function upsertFoodCoupon(input: {
     token: input.token,
     short_code: input.shortCode,
     event_slug: input.eventSlug,
+    event_slugs: uniqueSlugs,
     reg_id: input.regId,
     team_name: input.teamName,
     participant_name: input.participantName,
@@ -341,8 +362,13 @@ export async function upsertFoodCoupon(input: {
   });
 
   if (error) {
+    if (error.code === "23505") {
+      return "skipped_duplicate";
+    }
     throw new Error(`Failed to save issued coupon: ${error.message}`);
   }
+
+  return "saved";
 }
 
 export async function markCouponResent(

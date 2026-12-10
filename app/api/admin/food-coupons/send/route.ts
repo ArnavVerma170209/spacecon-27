@@ -26,6 +26,7 @@ function getAdminEmail(
 
 interface SendRecipientInput {
   eventSlug: string;
+  eventSlugs?: string[];
   eventName: string;
   regId: string;
   teamName: string;
@@ -67,7 +68,7 @@ export async function POST(request: Request) {
   const customMessage =
     body.customMessage?.trim() ||
     "Present this QR code at the food counter.";
-  const accentColor = body.accentColor?.trim() || "#18181b";
+  const accentColor = "#000000";
   const eventSlug = body.eventSlug?.trim() || "all";
   const recipients = Array.isArray(body.recipients) ? body.recipients : [];
 
@@ -88,8 +89,18 @@ export async function POST(request: Request) {
     recipients
       .reduce((map, r) => {
         const email = r.email?.trim().toLowerCase();
-        if (email && !map.has(email)) {
-          map.set(email, { ...r, email });
+        if (!email) return map;
+        const incomingSlugs =
+          Array.isArray(r.eventSlugs) && r.eventSlugs.length > 0
+            ? r.eventSlugs
+            : [r.eventSlug];
+        const prev = map.get(email);
+        if (!prev) {
+          map.set(email, { ...r, email, eventSlugs: incomingSlugs });
+        } else {
+          prev.eventSlugs = Array.from(
+            new Set([...(prev.eventSlugs ?? []), ...incomingSlugs])
+          );
         }
         return map;
       }, new Map<string, SendRecipientInput>())
@@ -102,7 +113,7 @@ export async function POST(request: Request) {
     return existing.emailStatus === "failed" && existing.status !== "revoked";
   });
 
-  const skippedCount = dedupedRecipients.length - eligibleRecipients.length;
+  let skippedCount = dedupedRecipients.length - eligibleRecipients.length;
   if (eligibleRecipients.length === 0) {
     if (body.skipDashboardRefresh) {
       return NextResponse.json({
@@ -140,6 +151,29 @@ export async function POST(request: Request) {
     const existing = existingByEmail.get(recipient.email);
     const token = existing?.token ?? randomBytes(16).toString("hex");
     const shortCode = existing?.shortCode ?? generateShortCode();
+    const eventSlugs = recipient.eventSlugs ?? [recipient.eventSlug];
+
+    const reserveResult = await upsertFoodCoupon({
+      existingId: existing?.id,
+      campaignId: campaign.id,
+      campaignTitle: title,
+      mealKey,
+      token,
+      shortCode,
+      eventSlug: recipient.eventSlug,
+      eventSlugs,
+      regId: recipient.regId ?? "",
+      teamName: recipient.teamName ?? "",
+      participantName: recipient.name || recipient.teamName || recipient.email,
+      participantEmail: recipient.email,
+      emailStatus: "sent",
+      issuedBy: adminEmail,
+    });
+
+    if (reserveResult === "skipped_duplicate") {
+      skippedCount += 1;
+      continue;
+    }
 
     const delivery = await sendFoodCouponEmail({
       to: recipient.email,
@@ -159,23 +193,28 @@ export async function POST(request: Request) {
     } else {
       failedCount += 1;
       firstErrorMessage ??= delivery.errorMessage;
+      const savedMap = await getCouponsForMealKey(mealKey);
+      const savedCoupon = savedMap.get(recipient.email);
+      if (savedCoupon) {
+        await upsertFoodCoupon({
+          existingId: savedCoupon.id,
+          campaignId: campaign.id,
+          campaignTitle: title,
+          mealKey,
+          token,
+          shortCode,
+          eventSlug: recipient.eventSlug,
+          eventSlugs,
+          regId: recipient.regId ?? "",
+          teamName: recipient.teamName ?? "",
+          participantName:
+            recipient.name || recipient.teamName || recipient.email,
+          participantEmail: recipient.email,
+          emailStatus: "failed",
+          issuedBy: adminEmail,
+        });
+      }
     }
-
-    await upsertFoodCoupon({
-      existingId: existing?.id,
-      campaignId: campaign.id,
-      campaignTitle: title,
-      mealKey,
-      token,
-      shortCode,
-      eventSlug: recipient.eventSlug,
-      regId: recipient.regId ?? "",
-      teamName: recipient.teamName ?? "",
-      participantName: recipient.name || recipient.teamName || recipient.email,
-      participantEmail: recipient.email,
-      emailStatus: delivery.ok ? "sent" : "failed",
-      issuedBy: adminEmail,
-    });
   }
 
   if (body.skipDashboardRefresh) {

@@ -13,18 +13,14 @@ export interface FoodCouponEmailTemplateParams {
   eventName: string;
   campaignTitle: string;
   customMessage: string;
-  accentColor: string;
   shortCode: string;
   qrImageSrc: string;
+  headerLogoSrc?: string;
 }
 
 export function buildFoodCouponEmailHtml(
   params: FoodCouponEmailTemplateParams
 ): string {
-  const safeAccent = /^#[0-9a-fA-F]{3,8}$/.test(params.accentColor)
-    ? params.accentColor
-    : "#18181b";
-
   const messageParagraphs = params.customMessage
     .split(/\r?\n/)
     .map((line) => line.trim())
@@ -34,6 +30,12 @@ export function buildFoodCouponEmailHtml(
         `<p style="margin:0 0 10px 0;color:#3f3f46;font-size:14px;line-height:1.5;">${escapeHtml(line)}</p>`
     )
     .join("");
+
+  const headerLogoCell = params.headerLogoSrc
+    ? `<td width="48" valign="middle" style="padding-right:12px;">
+         <img src="${params.headerLogoSrc}" alt="SpaceCon Logo" width="44" height="44" style="display:block;border-radius:6px;object-fit:contain;" />
+       </td>`
+    : "";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -45,9 +47,16 @@ export function buildFoodCouponEmailHtml(
 <body style="margin:0;padding:24px 12px;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;margin:0 auto;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:10px;overflow:hidden;">
     <tr>
-      <td style="background-color:${safeAccent};padding:20px 24px;color:#ffffff;">
-        <p style="margin:0;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;">SpaceCon 2027</p>
-        <h1 style="margin:6px 0 0 0;font-size:20px;font-weight:600;line-height:1.3;">${escapeHtml(params.campaignTitle)}</h1>
+      <td style="background-color:#000000;padding:20px 24px;color:#ffffff;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+          <tr>
+            ${headerLogoCell}
+            <td valign="middle">
+              <p style="margin:0;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#a1a1aa;">SpaceCon 2027</p>
+              <h1 style="margin:4px 0 0 0;font-size:20px;font-weight:600;line-height:1.3;color:#ffffff;">${escapeHtml(params.campaignTitle)}</h1>
+            </td>
+          </tr>
+        </table>
       </td>
     </tr>
     <tr>
@@ -67,7 +76,7 @@ export function buildFoodCouponEmailHtml(
             <td style="padding:3px 0;"><strong>Team / Entry:</strong> ${escapeHtml(params.teamName)}</td>
           </tr>
           <tr>
-            <td style="padding:3px 0;"><strong>Note:</strong> Valid for single use only. Show this QR at the food counter.</td>
+            <td style="padding:3px 0;"><strong>Note:</strong> Valid for single use only.</td>
           </tr>
         </table>
       </td>

@@ -17,6 +17,7 @@ interface FoodCouponsWorkspaceProps {
     campaigns: FoodCampaignRecord[];
     coupons: FoodCouponRecord[];
     recipients: FoodRecipientCandidate[];
+    missingEmailCount?: number;
   };
 }
 
@@ -65,6 +66,7 @@ export function FoodCouponsWorkspace({
         <CouponComposer
           recipients={data.recipients}
           coupons={data.coupons}
+          missingEmailCount={data.missingEmailCount}
           onSent={(updated) => setData(updated)}
         />
       )}
@@ -77,7 +79,11 @@ export function FoodCouponsWorkspace({
       )}
 
       {activeTab === "log" && (
-        <CouponsLogTable coupons={data.coupons} onUpdated={setData} />
+        <CouponsLogTable
+          coupons={data.coupons}
+          campaigns={data.campaigns}
+          onUpdated={setData}
+        />
       )}
     </div>
   );

@@ -1,12 +1,74 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import QRCode from "qrcode";
 import { Resend } from "resend";
+import sharp from "sharp";
 import { buildFoodCouponEmailHtml } from "./food-coupon-template";
 
 let cachedTransporter: {
   key: string;
   transporter: Transporter;
 } | null = null;
+
+let cachedLogos: {
+  headerLogo: Buffer;
+  qrCenterLogo: Buffer;
+} | null = null;
+
+async function getSpaceConLogos(): Promise<{
+  headerLogo: Buffer;
+  qrCenterLogo: Buffer;
+}> {
+  if (cachedLogos) return cachedLogos;
+
+  const publicDir = path.join(process.cwd(), "public");
+  const [blackBgRaw, whiteBgRaw] = await Promise.all([
+    readFile(path.join(publicDir, "SpaceCon_logo_blackbg.png")),
+    readFile(path.join(publicDir, "SpaceCon_logo_whitebg.png")),
+  ]);
+
+  const [headerLogo, qrCenterLogo] = await Promise.all([
+    sharp(blackBgRaw)
+      .resize(88, 88, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 1 } })
+      .png()
+      .toBuffer(),
+    sharp(whiteBgRaw)
+      .resize(58, 58, {
+        fit: "contain",
+        background: { r: 255, g: 255, b: 255, alpha: 1 },
+      })
+      .extend({
+        top: 5,
+        bottom: 5,
+        left: 5,
+        right: 5,
+        background: { r: 255, g: 255, b: 255, alpha: 1 },
+      })
+      .png()
+      .toBuffer(),
+  ]);
+
+  cachedLogos = { headerLogo, qrCenterLogo };
+  return cachedLogos;
+}
+
+async function generateBrandedQrBuffer(
+  token: string,
+  qrCenterLogo: Buffer
+): Promise<Buffer> {
+  const baseQr = await QRCode.toBuffer(token, {
+    width: 280,
+    margin: 2,
+    type: "png",
+    errorCorrectionLevel: "H",
+  });
+
+  return sharp(baseQr)
+    .composite([{ input: qrCenterLogo, gravity: "center" }])
+    .png()
+    .toBuffer();
+}
 
 function getGmailTransporter(): {
   user: string;
@@ -46,16 +108,13 @@ export async function sendFoodCouponEmail(params: {
   eventName: string;
   campaignTitle: string;
   customMessage: string;
-  accentColor: string;
+  accentColor?: string;
   token: string;
   shortCode: string;
 }): Promise<{ ok: boolean; errorMessage: string | null }> {
   try {
-    const qrBuffer = await QRCode.toBuffer(params.token, {
-      width: 280,
-      margin: 2,
-      type: "png",
-    });
+    const { headerLogo, qrCenterLogo } = await getSpaceConLogos();
+    const qrBuffer = await generateBrandedQrBuffer(params.token, qrCenterLogo);
 
     const html = buildFoodCouponEmailHtml({
       participantName: params.participantName,
@@ -63,9 +122,9 @@ export async function sendFoodCouponEmail(params: {
       eventName: params.eventName,
       campaignTitle: params.campaignTitle,
       customMessage: params.customMessage,
-      accentColor: params.accentColor,
       shortCode: params.shortCode,
       qrImageSrc: "cid:food-qr",
+      headerLogoSrc: "cid:spacecon-header-logo",
     });
 
     const gmail = getGmailTransporter();
@@ -82,6 +141,12 @@ export async function sendFoodCouponEmail(params: {
             contentType: "image/png",
             cid: "food-qr",
           },
+          {
+            filename: "spacecon-logo.png",
+            content: headerLogo,
+            contentType: "image/png",
+            cid: "spacecon-header-logo",
+          },
         ],
       });
       return { ok: true, errorMessage: null };
@@ -91,7 +156,8 @@ export async function sendFoodCouponEmail(params: {
     if (!resendApiKey) {
       return {
         ok: false,
-        errorMessage: "Missing GMAIL_USER and GMAIL_APP_PASSWORD in .env.local.",
+        errorMessage:
+          "Missing GMAIL_USER and GMAIL_APP_PASSWORD in .env.local.",
       };
     }
 
@@ -111,6 +177,12 @@ export async function sendFoodCouponEmail(params: {
           content: qrBuffer,
           contentType: "image/png",
           contentId: "food-qr",
+        },
+        {
+          filename: "spacecon-logo.png",
+          content: headerLogo,
+          contentType: "image/png",
+          contentId: "spacecon-header-logo",
         },
       ],
     });

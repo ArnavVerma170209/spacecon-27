@@ -55,7 +55,7 @@ export async function POST(
     customMessage:
       campaign?.customMessage ||
       "Present this QR code at the food counter to claim your meal.",
-    accentColor: campaign?.accentColor || "#18181b",
+    accentColor: "#000000",
     token: coupon.token,
     shortCode: coupon.shortCode,
   });
