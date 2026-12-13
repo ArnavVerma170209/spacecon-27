@@ -1,7 +1,27 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { EB_Garamond, Montserrat, Poppins } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
+
+const ebGaramond = EB_Garamond({
+  subsets: ["latin"],
+  variable: "--font-eb-garamond",
+  display: "swap",
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat-family",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-poppins-family",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -10,7 +30,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html
+      lang="en"
+      className={`${ebGaramond.variable} ${montserrat.variable} ${poppins.variable} h-full antialiased`}
+    >
       <body className="min-h-full flex flex-col">
         <Suspense
           fallback={<div className="min-h-screen bg-zinc-50 dark:bg-zinc-950" />}

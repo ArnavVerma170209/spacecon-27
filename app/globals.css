@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Aresink";
+  src: url("/fonts/Aresink.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-aresink: "Aresink", sans-serif;
+  --font-garamond: var(--font-eb-garamond);
+  --font-montserrat: var(--font-montserrat-family);
+  --font-poppins: var(--font-poppins-family);
+}
