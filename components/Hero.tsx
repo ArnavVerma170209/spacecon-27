@@ -32,7 +32,7 @@ const Hero = () => {
         <Navbar />
 
       <div className="relative items-center z-20 flex h-screen w-full max-w-5xl flex-col justify-center px-6 sm:px-8">
-        <h1 className="font-hobaeux-semibold text-[#E9E1D0] font-bold text-[clamp(4.2rem,18vw,15rem)] leading-[0.9] tracking-tighter">
+        <h1 className="font-hobaeux-semibold text-[#E9E1D0] font-bold text-[clamp(5rem,18vw,15rem)] leading-[0.9] tracking-tighter">
           SpaceCon
         </h1>
         {/* <p className="mt-4 uppercase text-montserrat text-xs font-bold  text-[#E9E1D0] ">
