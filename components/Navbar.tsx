@@ -19,7 +19,7 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   return (
-    <header className="fixed top-0 z-50 flex w-full justify-center">
+    <header className="px-4 sm:px-0 fixed top-0 z-50 flex w-full justify-center">
       <div className="relative isolate mt-4 flex h-18 w-full max-w-5xl items-center justify-between rounded-md px-4 text-white">
         <div
           className="pointer-events-none absolute inset-0 z-0 rounded-md backdrop-blur-lg"
@@ -46,16 +46,10 @@ const Navbar = () => {
           ))}
         </nav>
 
-        <HoverBorderGradient
-          containerClassName="rounded-full"
-          as="button"
-          className="relative group z-10 hidden items-center gap-1.5 bg-[#E9E1D0] font-polymath text-sm font-medium text-[#967542] transition duration-200 hover:text-mist-800 lg:inline-flex"
-
-          clockwise={false}
-        >
-          <span>Register</span>
-          <ArrowUpRight className="group-hover:rotate-45 transition duration-200  size-4" aria-hidden="true" />
-        </HoverBorderGradient>
+        <button className='hidden md:inline-flex z-[70] group items-center gap-1.5 rounded-3xl bg-[#E9E1D0] px-3 py-2 font-polymath text-sm font-medium text-[#967542] transition duration-200 hover:text-mist-800'>
+                 Register
+                   <ArrowUpRight className="transition duration-200 group group-hover:rotate-45 size-4" aria-hidden="true" />
+                 </button> 
 
         <button
           type="button"
@@ -65,12 +59,15 @@ const Navbar = () => {
           aria-controls="mobile-navigation"
           onClick={() => setIsMenuOpen((open) => !open)}
         >
-          {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          {isMenuOpen ? <X size={28} className='text-[#967542]' /> : <Menu size={28} />}
         </button>
 
         <div
-          className="pointer-events-none fixed -right-8 -top-8 z-[60] size-8 rounded-full text-[#967542]  bg-[#E9E1D0] transition-transform duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] motion-reduce:transition-none md:hidden"
-          style={{ transform: `scale(${isMenuOpen ? 100 : 0})` }}
+          className="pointer-events-none fixed -right-8 -top-8 z-[60] size-8 rounded-full bg-[#E9E1D0] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] motion-reduce:transition-none md:hidden"
+          style={{
+            transform: `scale(${isMenuOpen ? 100 : 0})`,
+            opacity: isMenuOpen ? 1 : 0,
+          }}
           aria-hidden="true"
         />
         <nav
@@ -95,7 +92,6 @@ const Navbar = () => {
               }}
             >
               {label}
-              {label === 'Register' && <ArrowUpRight className="size-5" aria-hidden="true" />}
             </Link>
           ))}
         </nav>

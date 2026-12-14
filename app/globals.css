@@ -1,26 +1,10 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Aresink";
-  src: url("/fonts/Aresink.otf") format("opentype");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Polymath";
   src: url("/fonts/PolymathDisp-Semibold.woff") format("woff");
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Hobeaux";
-  src: url("/fonts/Hobeaux-Black.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 900;
   font-display: swap;
 }
 
@@ -33,11 +17,9 @@
 }
 
 @theme inline {
-  --font-aresink: "Aresink", sans-serif;
   --font-garamond: var(--font-eb-garamond);
   --font-montserrat: var(--font-montserrat-family);
   --font-poppins: var(--font-poppins-family);
   --font-polymath: "Polymath", sans-serif;
-  --font-hobaeux: "Hobeaux", sans-serif;
   --font-hobaeux-semibold: "Hobeaux Semibold", sans-serif;
 }

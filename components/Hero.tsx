@@ -8,12 +8,25 @@ import Navbar from './Navbar'
 
 const Hero = () => {
   const sectionRef = useRef<HTMLElement>(null)
+  const [isMobile, setIsMobile] = React.useState(false)
   const prefersReducedMotion = useReducedMotion()
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)')
+    const updateIsMobile = () => setIsMobile(mediaQuery.matches)
+
+    updateIsMobile()
+    mediaQuery.addEventListener('change', updateIsMobile)
+    return () => mediaQuery.removeEventListener('change', updateIsMobile)
+  }, [])
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
   })
-  const backgroundY = useTransform(scrollYProgress, [0, 1], [0, prefersReducedMotion ? 0 : 320])
+  const backgroundY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [0, prefersReducedMotion ? 0 : isMobile ? 80 : 320],
+  )
 
   return (
     <section ref={sectionRef} className="relative isolate flex min-h-screen w-full justify-center overflow-hidden bg-[#050816]">
