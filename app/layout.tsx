@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { EB_Garamond, Montserrat, Poppins } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
+import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const ebGaramond = EB_Garamond({
@@ -35,19 +37,21 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${ebGaramond.variable} ${montserrat.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Suspense
-          fallback={<div className="min-h-screen bg-zinc-50 dark:bg-zinc-950" />}
-        >
-          <ClerkProvider
-            signInUrl="/sign-in"
-            signUpUrl="/sign-up"
-            signInFallbackRedirectUrl="/admin"
-            signUpFallbackRedirectUrl="/admin"
-            afterSignOutUrl="/sign-in"
+        <ReactLenis root options={{ autoRaf: true, anchors: true }}>
+          <Suspense
+            fallback={<div className="min-h-screen bg-zinc-50 dark:bg-zinc-950" />}
           >
-            {children}
-          </ClerkProvider>
-        </Suspense>
+            <ClerkProvider
+              signInUrl="/sign-in"
+              signUpUrl="/sign-up"
+              signInFallbackRedirectUrl="/admin"
+              signUpFallbackRedirectUrl="/admin"
+              afterSignOutUrl="/sign-in"
+            >
+              {children}
+            </ClerkProvider>
+          </Suspense>
+        </ReactLenis>
       </body>
     </html>
   );
