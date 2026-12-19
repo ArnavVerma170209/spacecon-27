@@ -55,6 +55,21 @@ export function WindAboutSection() {
         />
       </div>
 
+      {/* Celestial Wind Goddess (left side, opposite the About SpaceCon card) */}
+      <div
+        aria-hidden="true"
+        className="animate-wind-drift pointer-events-none select-none absolute -left-[10%] sm:-left-[4%] lg:-left-[1%] xl:left-[2%] bottom-[2%] sm:bottom-[0%] z-[5] w-[300px] sm:w-[420px] md:w-[490px] lg:w-[560px] xl:w-[630px] aspect-[1500/2000] opacity-55 lg:opacity-100"
+      >
+        <Image
+          src="/landing/characters/wind-goddess.png"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1024px) 490px, 630px"
+          className="object-contain object-bottom drop-shadow-[0_18px_40px_rgba(37,59,98,0.22)]"
+        />
+      </div>
+
       {/* Content Container: Right-aligned frosted glass card matching mockup */}
       <div className="relative z-10 mx-auto flex min-h-[700px] md:min-h-[820px] lg:min-h-[900px] max-w-7xl items-center justify-center lg:justify-end px-6 sm:px-10 lg:px-16 pt-36 pb-32 md:pt-44 md:pb-40">
         <div
