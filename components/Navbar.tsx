@@ -19,10 +19,10 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   return (
-    <header className="px-4 sm:px-0 fixed top-0 z-50 flex w-full justify-center">
+    <header className="px-4 sm:px-0 fixed top-0 z-100 flex w-full justify-center">
       <div className="relative isolate mt-4 flex h-18 w-full max-w-5xl items-center justify-between rounded-md px-4 text-foreground">
         <div
-          className="pointer-events-none absolute inset-0 z-0 rounded-md backdrop-blur-lg"
+          className="pointer-events-none absolute inset-0 z-0 rounded-md bg-black/10 backdrop-blur-lg"
           aria-hidden="true"
         />
         <Link
@@ -31,14 +31,14 @@ const Navbar = () => {
           aria-label="SpaceCon home"
         >
           <Image
-            src="/logo-white-transparent.png"
-            height={50}
-            width={50}
+            src="/logo-color.svg"
+            height={40}
+            width={40}
             alt="SpaceCon"
           />
         </Link>
 
-        <nav className="relative z-10 hidden   gap-x-6 font-polymath text-md font-medium md:flex" aria-label="Main navigation">
+        <nav className="relative z-10 hidden   gap-x-6 font-cinzel text-md font-light md:flex" aria-label="Main navigation">
           {links.map(({ href, label }) => (
             <Link key={href} href={href} className='text-foreground/80 hover:text-foreground transition duration-200'>
               {label}
@@ -46,9 +46,9 @@ const Navbar = () => {
           ))}
         </nav>
 
-        <button className='hidden md:inline-flex z-[70] group items-center gap-1.5 rounded-3xl bg-primary px-3 py-2 font-polymath text-sm font-medium text-primary-foreground transition duration-200 hover:text-secondary'>
+        <button className='hidden md:inline-flex z-[70] group items-center gap-1.5 rounded-3xl border-[1.5px] border-white/80  px-5 py-[6px] font-cinzel text-sm font-medium  transition duration-200 hover:bg-white hover:text-secondary'>
                  Register
-                   <ArrowUpRight className="transition duration-200 group group-hover:rotate-45 size-4" aria-hidden="true" />
+                   {/* <ArrowUpRight className="transition duration-200 group group-hover:rotate-45 size-4" aria-hidden="true" /> */}
                  </button> 
 
         <button
@@ -72,7 +72,7 @@ const Navbar = () => {
         />
         <nav
           id="mobile-navigation"
-          className={`fixed inset-0 z-[65] flex w-screen flex-col items-center justify-center gap-5 text-center font-polymath font-medium text-secondary md:hidden ${
+          className={`fixed inset-0 z-[65] flex w-screen flex-col items-center justify-center gap-5 text-center font-cinzel font-medium text-secondary md:hidden ${
             isMenuOpen ? 'visible' : 'invisible'
           }`}
           aria-label="Mobile navigation"

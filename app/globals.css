@@ -17,11 +17,11 @@
 }
 
 :root {
-  --background: #101010;
+  --background: #060606;
   --page-background: #171B24;
   --foreground: #ffffff;
   --primary: #ffffff;
-  --primary-foreground: #131313;
+  --primary-foreground: #050505;
   --secondary: #131313;
   --secondary-foreground: #ffffff;
   --accent: #131313;
@@ -43,6 +43,7 @@
   --font-garamond: var(--font-eb-garamond);
   --font-montserrat: var(--font-montserrat-family);
   --font-poppins: var(--font-poppins-family);
+  --font-cinzel: var(--font-cinzel-family);
   --font-polymath: "Polymath", sans-serif;
   --font-hobaeux-semibold: "Hobeaux Semibold", sans-serif;
 }
