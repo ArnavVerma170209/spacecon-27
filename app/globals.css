@@ -1,1 +1,60 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-serif: var(--font-cormorant), Georgia, serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+
+  /* SpaceCon Brandkit Palettes */
+  --color-pacific-blue: #5a81b6;
+  --color-delphinium: #424e81;
+  --color-sharp-navy: #3b4f7c;
+  --color-sailors-stripes: #405273;
+  --color-monsoon-midnight: #37435f;
+  --color-blue-charm: #94b2d8;
+  --color-blue-glory: #749ccb;
+  --color-ink-blue: #507bb3;
+  --color-naval-club: #2f5b90;
+  --color-blue-dawn: #c6d7e1;
+  --color-summer-sky: #afc9de;
+  --color-scuba-blue: #a1bfd9;
+
+  --color-gossamer: #f7ebe3;
+  --color-summer-blush: #eaded5;
+  --color-natural-linen: #f0e8d4;
+}
+
+@keyframes windDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -8px, 0);
+  }
+}
+
+@keyframes windDriftReverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-14px, 6px, 0);
+  }
+}
+
+.animate-wind-drift {
+  animation: windDrift 14s ease-in-out infinite;
+}
+
+.animate-wind-drift-reverse {
+  animation: windDriftReverse 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wind-drift,
+  .animate-wind-drift-reverse {
+    animation: none;
+  }
+}
