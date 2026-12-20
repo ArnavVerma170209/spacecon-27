@@ -1,13 +1,19 @@
 import Hero from "@/components/sections/Hero";
 import { RagnarokEventsSection } from "@/components/landing/RagnarokEventsSection";
-import { WindToRagnarokTransition } from "@/components/landing/SectionTransitions";
+import {
+  HeroToWindTransition,
+  WindToRagnarokTransition,
+} from "@/components/landing/SectionTransitions";
 import { WindAboutSection } from "@/components/landing/WindAboutSection";
 
 export default function Home() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-page-background text-[#F7EBE3]">
-      {/* Arnav's Space-Themed Hero (+ Navbar, Starfield, Moon, Astronaut, Clouds) */}
+      {/* Arnav's Space-Themed Hero (+ Navbar, Starfield, Moon, Astronaut) */}
       <Hero />
+
+      {/* Unclipped Cloud Bank Seam: Space -> Wind */}
+      <HeroToWindTransition />
 
       {/* Wind / Celestial Section: About SpaceCon */}
       <WindAboutSection />

@@ -3,8 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
-import { HoverBorderGradient } from './ui/hover-button-gradient'
+import { Menu, X } from 'lucide-react'
 
 const links = [
   { href: '/', label: 'Home' },

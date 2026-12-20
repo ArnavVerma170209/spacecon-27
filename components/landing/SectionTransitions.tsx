@@ -2,8 +2,8 @@ import Image from "next/image";
 
 /**
  * Dedicated panoramic Space -> Wind cloud bank (2000x750, transparent top).
- * Uses proportional negative margins so the clouds always bridge the seam cleanly
- * without horizontal lines or flat-cropped edges.
+ * Uses pure aspect ratio with proportional negative margins so the clouds
+ * bridge Hero -> Wind cleanly at every viewport width with no hard line.
  */
 export function HeroToWindTransition() {
   return (
@@ -11,7 +11,7 @@ export function HeroToWindTransition() {
       aria-hidden="true"
       className="pointer-events-none select-none relative z-30 -mt-[23%] -mb-[10%] w-full overflow-x-clip"
     >
-      <div className="relative w-full min-h-[200px] sm:min-h-[280px] aspect-[2000/750] [mask-image:linear-gradient(to_bottom,black_0%,black_78%,transparent_100%)]">
+      <div className="relative w-full aspect-[2000/750] [mask-image:linear-gradient(to_bottom,black_0%,black_78%,transparent_100%)]">
         <Image
           src="/landing/transitions/space-to-wind.png"
           alt=""
@@ -27,16 +27,16 @@ export function HeroToWindTransition() {
 
 /**
  * Dedicated panoramic Wind -> Fire transition image (2000x666, transparent top).
- * Transparent icy-blue cloud peaks sit naturally over WindAboutSection while
- * the glowing ember base feathers smoothly into RagnarokEventsSection.
+ * Uses pure aspect ratio with proportional negative margins so the center
+ * valley never exposes a dark gap on mobile or desktop.
  */
 export function WindToRagnarokTransition() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none relative z-30 -mt-[21%] -mb-[7%] w-full overflow-x-clip"
+      className="pointer-events-none select-none relative z-30 -mt-[22%] -mb-[7%] w-full overflow-x-clip"
     >
-      <div className="relative w-full min-h-[230px] sm:min-h-[300px] aspect-[2000/666] [mask-image:linear-gradient(to_bottom,black_0%,black_82%,transparent_100%)]">
+      <div className="relative w-full aspect-[2000/666] [mask-image:linear-gradient(to_bottom,black_0%,black_82%,transparent_100%)]">
         <Image
           src="/landing/transitions/wind-to-fire.png"
           alt=""

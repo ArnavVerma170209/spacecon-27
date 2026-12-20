@@ -58,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${ebGaramond.variable} ${montserrat.variable} ${poppins.variable} ${cinzel.variable} ${cormorant.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ReactLenis root options={{ autoRaf: true, anchors: true }}>
           <Suspense
             fallback={<div className="min-h-screen bg-zinc-50 dark:bg-zinc-950" />}

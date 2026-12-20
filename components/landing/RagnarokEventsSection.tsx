@@ -17,7 +17,7 @@ export function RagnarokEventsSection() {
     <section
       id="events"
       aria-labelledby="events-heading"
-      className="relative w-full min-h-[760px] md:min-h-[880px] lg:min-h-[960px] overflow-hidden bg-[#0b0d12]"
+      className="relative w-full min-h-[100svh] sm:min-h-[780px] lg:min-h-[920px] overflow-hidden bg-[#0b0d12]"
     >
       {/* Base Destruction / Ragnarok Backdrop */}
       <Image
@@ -96,24 +96,24 @@ export function RagnarokEventsSection() {
       </div>
 
       {/* Main Content */}
-      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 sm:px-10 lg:px-16 pt-28 pb-32 md:pt-36 md:pb-40">
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-4 sm:px-10 lg:px-16 pt-24 pb-24 sm:pt-32 sm:pb-32 md:pt-40 md:pb-40">
         <h2
           id="events-heading"
-          className="font-display text-4xl sm:text-5xl lg:text-[54px] font-semibold tracking-[0.22em] uppercase text-[#F7EBE3] text-center drop-shadow-[0_8px_28px_rgba(0,0,0,0.9)]"
+          className="font-display text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-[#F7EBE3] text-center drop-shadow-[0_8px_28px_rgba(0,0,0,0.9)]"
         >
           EVENTS
         </h2>
 
-        <p className="mt-4 max-w-xl text-center font-sans text-[11px] sm:text-xs tracking-[0.12em] uppercase text-[#EADED5]/80">
+        <p className="mt-3 sm:mt-4 max-w-xl text-center font-sans text-[11px] sm:text-xs tracking-[0.12em] uppercase text-[#EADED5]/80">
           Forge your legacy across SpaceCon 2027&apos;s flagship competitions
         </p>
 
         {/* Staggered Obsidian & Ember Event Cards */}
-        <div className="mt-12 grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 sm:mt-12 grid w-full grid-cols-1 gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {visibleEvents.map((event, idx) => (
             <article
               key={event.id}
-              className={`group relative overflow-hidden rounded-2xl border border-[#CD4A52]/35 bg-[#12090b]/75 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#DC5849]/80 hover:bg-[#1a0c0f]/85 hover:shadow-[0_16px_40px_rgba(200,61,60,0.28)] ${
+              className={`group relative overflow-hidden rounded-2xl border border-[#CD4A52]/35 bg-[#12090b]/75 p-5 sm:p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#DC5849]/80 hover:bg-[#1a0c0f]/85 hover:shadow-[0_16px_40px_rgba(200,61,60,0.28)] ${
                 idx % 3 === 1 ? "lg:translate-y-4" : ""
               }`}
             >
@@ -144,7 +144,7 @@ export function RagnarokEventsSection() {
         <button
           type="button"
           onClick={() => setShowAll((prev) => !prev)}
-          className="mt-14 cursor-pointer rounded-full border border-[#DC5849]/60 bg-[#1a0c0f]/75 px-8 py-3 font-display text-xs tracking-[0.2em] uppercase text-[#F7EBE3] backdrop-blur-sm transition-all hover:border-[#DC5849] hover:bg-[#953F4A]/50 shadow-[0_0_28px_rgba(205,74,82,0.25)]"
+          className="mt-10 sm:mt-14 cursor-pointer rounded-full border border-[#DC5849]/60 bg-[#1a0c0f]/75 px-7 py-2.5 sm:px-8 sm:py-3 font-display text-xs tracking-[0.2em] uppercase text-[#F7EBE3] backdrop-blur-sm transition-all hover:border-[#DC5849] hover:bg-[#953F4A]/50 shadow-[0_0_28px_rgba(205,74,82,0.25)]"
         >
           {showAll
             ? "SHOW FEATURED EVENTS"

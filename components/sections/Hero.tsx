@@ -57,11 +57,6 @@ const Hero = () => {
     [0, 1],
     [0, prefersReducedMotion ? 0 : 90],
   )
-  const cloudsY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, prefersReducedMotion ? 0 : 24],
-  )
   const starLayerOffsets = [distantStarsY, middleStarsY, nearStarsY]
 
   return (
@@ -153,27 +148,6 @@ It has survived not only many decades, but also into electronic typesetting, rem
           </div> */}
 
       </div>
-      <motion.div
-        className="pointer-events-none absolute bottom-0 left-1/2 z-[90] w-[200vw] max-w-none -translate-x-1/2 sm:-bottom-[50px] sm:w-[100dvw]"
-        style={{ y: cloudsY }}
-        aria-hidden="true"
-      >
-        <Image
-          src="/clouds.png"
-          alt=""
-          width={1333}
-          height={800}
-          className="block h-auto w-full max-w-none select-none"
-        />
-      </motion.div>
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[95] h-[25dvh]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to bottom, transparent 0%, transparent 90%, #fff 100%)",
-        }}
-        aria-hidden="true"
-      />
     </section>
   )
 }
