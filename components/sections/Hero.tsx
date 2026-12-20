@@ -91,7 +91,7 @@ const Hero = () => {
         </motion.div>
       ))}
       <motion.div
-        className="pointer-events-none absolute -bottom-[70vw] top-auto -left-[100vw] z-20 w-[220vw] sm:bottom-auto sm:top-[18vw] sm:-left-80 sm:w-[min(100vw,1200px)]"
+        className="pointer-events-none absolute bottom-[-70vw] top-auto left-[-100vw] z-20 w-[220vw] sm:bottom-auto sm:top-[18vw] sm:-left-80 sm:w-[min(100vw,1200px)]"
         style={{ rotate: moonRotation }}
         aria-hidden="true"
       >
@@ -109,7 +109,7 @@ const Hero = () => {
         alt=""
         width={1332}
         height={1418}
-        className="pointer-events-none hidden absolute left-[58%] top-0 z-[80] mt-10 w-[min(80vw,900px)] -translate-x-1/2 select-none lg:block"
+        className="pointer-events-none hidden absolute left-[58%] top-0 z-80 mt-10 w-[min(80vw,900px)] -translate-x-1/2 select-none lg:block"
         aria-hidden="true"
       />
 

@@ -23,7 +23,7 @@ export default function EventsPage() {
           className="object-cover object-center md:hidden"
         />
         <Image
-          src="/landing/backgrounds/layer-2-destruction.png"
+          src="/landing/backgrounds/layer-2-destruction.webp"
           alt=""
           fill
           priority

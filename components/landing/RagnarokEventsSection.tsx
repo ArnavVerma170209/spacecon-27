@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import GlassSurface from "@/components/ui/GlassSurface";
 import { FIXED_EVENTS } from "@/lib/admin/events";
 
 /**
@@ -89,7 +88,7 @@ export function RagnarokEventsSection() {
     >
       {/* Base Destruction / Ragnarok Backdrop */}
       <Image
-        src="/landing/backgrounds/layer-2-destruction.png"
+        src="/landing/backgrounds/layer-2-destruction.webp"
         alt=""
         fill
         sizes="100vw"
@@ -102,7 +101,7 @@ export function RagnarokEventsSection() {
         className="pointer-events-none select-none hidden sm:block absolute -left-16 top-10 z-2 w-65 md:w-85 h-120 opacity-65"
       >
         <Image
-          src="/landing/effects/smoke-dark-1.png"
+          src="/landing/effects/smoke-dark-1.webp"
           alt=""
           fill
           sizes="340px"
@@ -115,7 +114,7 @@ export function RagnarokEventsSection() {
         className="pointer-events-none select-none hidden md:block absolute -right-12 top-16 z-2 w-70 lg:w-90 h-125 opacity-60"
       >
         <Image
-          src="/landing/effects/smoke-dark-2.png"
+          src="/landing/effects/smoke-dark-2.webp"
           alt=""
           fill
           sizes="360px"
@@ -129,7 +128,7 @@ export function RagnarokEventsSection() {
         className="animate-wind-drift pointer-events-none select-none hidden lg:block absolute left-[4%] top-[24%] z-3 w-27.5 h-36.25 opacity-85"
       >
         <Image
-          src="/landing/debris/tablet-1.png"
+          src="/landing/debris/tablet-1.webp"
           alt=""
           fill
           sizes="110px"
@@ -142,7 +141,7 @@ export function RagnarokEventsSection() {
         className="animate-wind-drift-reverse pointer-events-none select-none hidden lg:block absolute right-[4%] bottom-[20%] z-3 w-33.75 h-32.5 opacity-85"
       >
         <Image
-          src="/landing/debris/tablet-2.png"
+          src="/landing/debris/tablet-2.webp"
           alt=""
           fill
           sizes="135px"
@@ -155,7 +154,7 @@ export function RagnarokEventsSection() {
         className="pointer-events-none select-none absolute right-[12%] top-[14%] z-3 w-55 h-55 opacity-55 mix-blend-screen"
       >
         <Image
-          src="/landing/effects/sparks.png"
+          src="/landing/effects/sparks.webp"
           alt=""
           fill
           sizes="220px"
@@ -199,46 +198,33 @@ export function RagnarokEventsSection() {
                 data-event-card
                 className="w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-13.333px)]"
               >
-                <GlassSurface
-                  width="100%"
-                  height="100%"
-                  borderRadius={20}
-                  borderWidth={0.07}
-                  brightness={45}
-                  opacity={0.92}
-                  blur={12}
-                  displace={0.6}
-                  backgroundOpacity={0}
-                  saturation={1.25}
-                  distortionScale={-160}
-                  redOffset={0}
-                  greenOffset={8}
-                  blueOffset={16}
-                  className="group min-h-52.5 sm:min-h-58.75 border border-[#CD4A52]/40 transition-transform duration-300 hover:-translate-y-1 shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
-                >
-                  <article className="relative flex h-full w-full flex-col justify-between rounded-[14px] bg-linear-to-br from-[#2d0c10]/72 via-[#1a080a]/78 to-[#120709]/82 p-4 sm:p-5 text-left">
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-display text-xs tracking-[0.22em] uppercase text-[#DC5849]">
-                          {String(event.id).padStart(2, "0")}
-                        </span>
-                        <span className="rounded-full border border-[#DC5849]/40 bg-[#DC5849]/15 px-2.5 py-0.5 font-sans text-[10px] tracking-[0.12em] uppercase text-summer-blush/90">
-                          Day {event.day}
-                        </span>
-                      </div>
+                <article className="group relative flex h-full min-h-52.5 sm:min-h-58.75 w-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#CD4A52]/40 bg-linear-to-br from-[#2d0c10]/74 via-[#1a080a]/80 to-[#120709]/84 p-5 sm:p-6 text-left backdrop-blur-md shadow-[0_16px_40px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,215,210,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#DC5849]/75 hover:shadow-[0_20px_48px_rgba(149,28,36,0.38),inset_0_1px_0_rgba(255,215,210,0.22)]">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#DC5849]/70 to-transparent opacity-65 transition-opacity group-hover:opacity-100"
+                  />
 
-                      <h3 className="mt-4 font-display text-lg sm:text-[19px] font-medium tracking-wider text-gossamer leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                        {event.name}
-                      </h3>
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-display text-xs tracking-[0.22em] uppercase text-[#DC5849]">
+                        {String(event.id).padStart(2, "0")}
+                      </span>
+                      <span className="rounded-full border border-[#DC5849]/40 bg-[#DC5849]/15 px-2.5 py-0.5 font-sans text-[10px] tracking-[0.12em] uppercase text-summer-blush/90">
+                        Day {event.day}
+                      </span>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-3">
-                      <p className="font-sans text-[10.5px] tracking-widest uppercase text-summer-blush/75">
-                        SpaceCon 2027 · Nakshatra
-                      </p>
-                    </div>
-                  </article>
-                </GlassSurface>
+                    <h3 className="mt-4 font-display text-lg sm:text-[19px] font-medium tracking-wider text-gossamer leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
+                      {event.name}
+                    </h3>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-3">
+                    <p className="font-sans text-[10.5px] tracking-widest uppercase text-summer-blush/75">
+                      SpaceCon 2027 · Nakshatra
+                    </p>
+                  </div>
+                </article>
               </div>
             ))}
           </div>
