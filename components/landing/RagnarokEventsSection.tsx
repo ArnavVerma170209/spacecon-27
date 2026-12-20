@@ -205,21 +205,18 @@ export function RagnarokEventsSection() {
                   borderRadius={20}
                   borderWidth={0.07}
                   brightness={45}
-                  opacity={0.9}
+                  opacity={0.92}
                   blur={12}
                   displace={0.6}
-                  backgroundOpacity={0.3}
-                  saturation={1.2}
+                  backgroundOpacity={0}
+                  saturation={1.25}
                   distortionScale={-160}
                   redOffset={0}
                   greenOffset={8}
                   blueOffset={16}
-                  style={{
-                    background: "rgba(140, 28, 36, 0.60)",
-                  }}
-                  className="group min-h-52.5 sm:min-h-58.75 border border-[#DC5849]/40 transition-transform duration-300 hover:-translate-y-1 shadow-[0_16px_40px_rgba(149,28,36,0.35)]"
+                  className="group min-h-52.5 sm:min-h-58.75 border border-[#CD4A52]/40 transition-transform duration-300 hover:-translate-y-1 shadow-[0_16px_40px_rgba(0,0,0,0.5)]"
                 >
-                  <article className="relative flex h-full w-full flex-col justify-between p-4 sm:p-5 text-left">
+                  <article className="relative flex h-full w-full flex-col justify-between rounded-[14px] bg-linear-to-br from-[#2d0c10]/72 via-[#1a080a]/78 to-[#120709]/82 p-4 sm:p-5 text-left">
                     <div>
                       <div className="flex items-center justify-between gap-3">
                         <span className="font-display text-xs tracking-[0.22em] uppercase text-[#DC5849]">

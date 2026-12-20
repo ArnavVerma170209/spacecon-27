@@ -1,9 +1,13 @@
 import Hero from "@/components/sections/Hero";
+import { OceanicSection } from "@/components/landing/OceanicSection";
 import { RagnarokEventsSection } from "@/components/landing/RagnarokEventsSection";
 import {
+  FireToWaterTransition,
   HeroToWindTransition,
+  WaterToEarthTransition,
   WindToRagnarokTransition,
 } from "@/components/landing/SectionTransitions";
+import { UndergroundSection } from "@/components/landing/UndergroundSection";
 import { WindAboutSection } from "@/components/landing/WindAboutSection";
 
 export default function Home() {
@@ -24,19 +28,17 @@ export default function Home() {
       {/* Ragnarok / Fire Section: Events */}
       <RagnarokEventsSection />
 
-      {/* Oceanic Section (Blank placeholder) */}
-      <section
-        id="ocean"
-        aria-label="Oceanic section placeholder"
-        className="min-h-[75vh] w-full bg-[#0b0d12]"
-      />
+      {/* Fire -> Water Transition: Lava into Ocean */}
+      <FireToWaterTransition />
 
-      {/* Underground / Earth Section: Contact & Footer (Blank placeholder) */}
-      <section
-        id="contact"
-        aria-label="Underground section placeholder"
-        className="min-h-[75vh] w-full bg-[#0b0d12]"
-      />
+      {/* Water / Oceanic Section: Conclave Highlights */}
+      <OceanicSection />
+
+      {/* Water -> Earth Transition: Shoreline into Cavern */}
+      <WaterToEarthTransition />
+
+      {/* Earth / Underground Section: Contact & Footer */}
+      <UndergroundSection />
     </main>
   );
 }

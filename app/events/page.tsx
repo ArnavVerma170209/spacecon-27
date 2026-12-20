@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import { DayWiseEventsList } from "@/components/events/DayWiseEventsList";
 
@@ -10,11 +11,28 @@ export const metadata: Metadata = {
 
 export default function EventsPage() {
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-page-background text-gossamer">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(220,88,73,0.16)_0%,rgba(55,67,95,0.12)_38%,rgba(11,13,18,0.96)_78%)]"
-      />
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#0b0708] text-gossamer">
+      {/* Fixed Ragnarok Background (portrait on mobile, landscape on desktop) */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <Image
+          src="/landing/backgrounds/ragnarok-portrait.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center md:hidden"
+        />
+        <Image
+          src="/landing/backgrounds/layer-2-destruction.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="hidden object-cover object-center md:block"
+        />
+        {/* Subtle volcanic scrim for crisp text readability while scrolling */}
+        <div className="absolute inset-0 bg-linear-to-b from-[#0b0708]/60 via-[#12090b]/48 to-[#0b0708]/78" />
+      </div>
 
       <Navbar />
 
@@ -23,12 +41,11 @@ export default function EventsPage() {
           <p className="font-sans text-[11px] tracking-[0.22em] uppercase text-[#DC5849]">
             29, 30 &amp; 31 January · NSUT
           </p>
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[0.18em] uppercase text-gossamer">
+          <h1 className="mt-3 font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[0.18em] uppercase text-gossamer drop-shadow-[0_8px_28px_rgba(0,0,0,0.85)]">
             EVENTS
           </h1>
-          <p className="mx-auto mt-4 max-w-xl font-sans text-xs sm:text-sm leading-relaxed text-summer-blush/80">
-            Browse the day-wise schedule for SpaceCon 2027. Day assignments can
-            be updated directly inside <code>lib/admin/events.ts</code>.
+          <p className="mx-auto mt-4 max-w-xl font-sans text-xs sm:text-sm leading-relaxed text-summer-blush/85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
+            Browse the day-wise schedule for SpaceCon 2027.
           </p>
         </header>
 
