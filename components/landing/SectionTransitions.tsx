@@ -82,7 +82,7 @@ export function WaterToEarthTransition() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none relative z-30 mt-[-21.4%] mb-[-21.4%] w-full overflow-x-clip"
+      className="pointer-events-none select-none relative z-10 mt-[-21.4%] mb-[-21.4%] w-full overflow-x-clip"
     >
       <div className="relative w-full aspect-2560/1096 mask-[linear-gradient(to_bottom,transparent_0%,black_14%,black_84%,transparent_100%)]">
         <Image

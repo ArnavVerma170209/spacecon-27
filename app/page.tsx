@@ -9,36 +9,42 @@ import {
 } from "@/components/landing/SectionTransitions";
 import { UndergroundSection } from "@/components/landing/UndergroundSection";
 import { WindAboutSection } from "@/components/landing/WindAboutSection";
+import Navbar from "@/components/Navbar";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function Home() {
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-page-background text-[#F7EBE3]">
-      {/* Arnav's Space-Themed Hero (+ Navbar, Starfield, Moon, Astronaut) */}
-      <Hero />
+    <>
+      <Navbar />
+      <main className="min-h-screen w-full overflow-x-hidden bg-page-background text-[#F7EBE3]">
+        {/* Arnav's Space-Themed Hero (+ Starfield, Moon, Astronaut) */}
+        <Hero />
 
-      {/* Unclipped Cloud Bank Seam: Space -> Wind */}
-      <HeroToWindTransition />
+        {/* Unclipped Cloud Bank Seam: Space -> Wind */}
+        <HeroToWindTransition />
 
-      {/* Wind / Celestial Section: About SpaceCon */}
-      <WindAboutSection />
+        {/* Wind / Celestial Section: About SpaceCon */}
+        <WindAboutSection />
 
-      {/* Unclipped Storm & Ember Seam: Wind -> Ragnarok */}
-      <WindToRagnarokTransition />
+        {/* Unclipped Storm & Ember Seam: Wind -> Ragnarok */}
+        <WindToRagnarokTransition />
 
-      {/* Ragnarok / Fire Section: Events */}
-      <RagnarokEventsSection />
+        {/* Ragnarok / Fire Section: Events */}
+        <RagnarokEventsSection />
 
-      {/* Fire -> Water Transition: Lava into Ocean */}
-      <FireToWaterTransition />
+        {/* Fire -> Water Transition: Lava into Ocean */}
+        <FireToWaterTransition />
 
-      {/* Water / Oceanic Section: Conclave Highlights */}
-      <OceanicSection />
+        {/* Water / Oceanic Section: Conclave Highlights */}
+        <OceanicSection />
 
-      {/* Water -> Earth Transition: Shoreline into Cavern */}
-      <WaterToEarthTransition />
+        {/* Water -> Earth Transition: Shoreline into Cavern */}
+        <WaterToEarthTransition />
 
-      {/* Earth / Underground Section: Contact & Footer */}
-      <UndergroundSection />
-    </main>
+        {/* Earth / Underground Section: Contact & Footer */}
+        <UndergroundSection />
+      </main>
+      <SiteFooter />
+    </>
   );
 }

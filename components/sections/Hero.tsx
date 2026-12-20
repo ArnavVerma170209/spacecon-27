@@ -5,7 +5,6 @@ import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import Image from 'next/image'
 import { useRef } from 'react'
-import Navbar from '../Navbar'
 
 const createStars = (count: number, seed: number, minSize: number, maxSize: number) => {
   // lmao ts is pure copilot 
@@ -112,8 +111,6 @@ const Hero = () => {
         className="pointer-events-none hidden absolute left-[58%] top-0 z-80 mt-10 w-[min(80vw,900px)] -translate-x-1/2 select-none lg:block"
         aria-hidden="true"
       />
-
-        <Navbar />
 
       <div className="relative mx-auto flex h-screen w-full max-w-5xl flex-col items-center justify-center px-6 text-center sm:px-8">
         <h1 className="relative z-30 font-cinzel text-foreground font-bold text-[clamp(4rem,15vw,15rem)] leading-[0.9] tracking-tighter">

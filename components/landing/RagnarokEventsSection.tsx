@@ -1,84 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { FIXED_EVENTS } from "@/lib/admin/events";
+import { EVENT_DAYS, FIXED_EVENTS } from "@/lib/admin/events";
+import type { Swiper as SwiperInstance } from "swiper";
+import { Autoplay, EffectCoverflow } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/effect-coverflow";
 
 /**
  * Ragnarok / Fire Destruction "Events" section.
  * Uses layer-2-destruction.png, smoke, sparks, and floating stone tablets
- * paired with a responsive snap-scroll carousel backed by FIXED_EVENTS.
+ * paired with a coverflow carousel backed by FIXED_EVENTS.
  */
 export function RagnarokEventsSection() {
-  const trackRef = useRef<HTMLDivElement>(null);
+  // Coverflow treatment adapted from Skiper UI Skiper 49 by Gurvinder Singh
+  // (https://gxuri.me), with attribution retained per its usage terms.
+  const swiperRef = useRef<SwiperInstance | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [canPrev, setCanPrev] = useState(false);
-  const [canNext, setCanNext] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const updateScrollState = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    setCanPrev(el.scrollLeft > 4);
-    setCanNext(el.scrollLeft < maxScroll - 4);
-
-    const firstCard = el.querySelector<HTMLElement>("[data-event-card]");
-    if (!firstCard) return;
-    const step = firstCard.offsetWidth + 20;
-    const idx = Math.round(el.scrollLeft / step);
-    setActiveIndex(Math.min(Math.max(idx, 0), FIXED_EVENTS.length - 1));
-  }, []);
-
-  useEffect(() => {
-    updateScrollState();
-    window.addEventListener("resize", updateScrollState);
-    return () => window.removeEventListener("resize", updateScrollState);
-  }, [updateScrollState]);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const prefersReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReduced) return;
-
-    const timer = window.setInterval(() => {
-      const el = trackRef.current;
-      if (!el) return;
-      const maxScroll = el.scrollWidth - el.clientWidth;
-      if (el.scrollLeft >= maxScroll - 4) {
-        el.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        const firstCard = el.querySelector<HTMLElement>("[data-event-card]");
-        const step = firstCard
-          ? firstCard.offsetWidth + 20
-          : el.clientWidth * 0.85;
-        el.scrollBy({ left: step, behavior: "smooth" });
-      }
-    }, 3500);
-
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
-
-  const scrollByCard = (direction: -1 | 1) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const firstCard = el.querySelector<HTMLElement>("[data-event-card]");
-    const step = firstCard ? firstCard.offsetWidth + 20 : el.clientWidth * 0.85;
-    el.scrollBy({ left: direction * step, behavior: "smooth" });
-  };
-
-  const scrollToIndex = (index: number) => {
-    const el = trackRef.current;
-    if (!el) return;
-    const firstCard = el.querySelector<HTMLElement>("[data-event-card]");
-    const step = firstCard ? firstCard.offsetWidth + 20 : el.clientWidth * 0.85;
-    el.scrollTo({ left: index * step, behavior: "smooth" });
-  };
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section
@@ -164,128 +108,181 @@ export function RagnarokEventsSection() {
 
       {/* Main Content */}
       <div className="relative z-10 mx-auto flex min-h-svh sm:min-h-195 lg:min-h-225 max-w-6xl flex-col items-center justify-center px-4 sm:px-10 lg:px-16 pt-24 pb-24 sm:pt-32 sm:pb-32">
-        <h2
-          id="events-heading"
-          className="font-display text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-[0.18em] sm:tracking-[0.22em] uppercase text-gossamer text-center drop-shadow-[0_8px_28px_rgba(0,0,0,0.9)]"
-        >
-          EVENTS
-        </h2>
-
-        <p className="mt-3 sm:mt-4 max-w-xl text-center font-sans text-[11px] sm:text-xs tracking-[0.12em] uppercase text-summer-blush/80">
-          Forge your legacy across SpaceCon 2027&apos;s {FIXED_EVENTS.length}{" "}
-          flagship competitions
-        </p>
+        <div className="text-center">
+          <p className="mb-3 font-sans text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[#F08A78]">
+            SpaceCon 2027 <span className="px-2 text-gossamer/35">/</span>{" "}
+            Event lineup
+          </p>
+          <h2
+            id="events-heading"
+            className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-[0.14em] uppercase text-gossamer drop-shadow-[0_8px_28px_rgba(0,0,0,0.9)]"
+          >
+            Events
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl font-sans text-xs sm:text-sm leading-relaxed text-summer-blush/75">
+            Find your arena among {FIXED_EVENTS.length} challenges across three
+            days.
+          </p>
+        </div>
 
         {/* Responsive Events Carousel */}
-        <div
-          className="relative mt-10 sm:mt-14 w-full"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocus={() => setIsPaused(true)}
-          onBlur={() => setIsPaused(false)}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.4 }}
+          className="mt-8 w-full max-w-6xl sm:mt-12"
         >
-          {/* Carousel Track */}
           <div
-            ref={trackRef}
-            onScroll={updateScrollState}
-            role="region"
-            aria-label="SpaceCon 2027 Events Carousel"
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 scroll-smooth scrollbar-none [&::-webkit-scrollbar]:hidden"
+            className="spacecon-events-swiper"
+            onFocusCapture={() => swiperRef.current?.autoplay.stop()}
+            onBlurCapture={() => {
+              if (!prefersReducedMotion) swiperRef.current?.autoplay.start();
+            }}
           >
-            {FIXED_EVENTS.map((event) => (
-              <div
-                key={event.id}
-                data-event-card
-                className="w-[86%] shrink-0 snap-start sm:w-[calc(50%-10px)] lg:w-[calc(33.333%-13.333px)]"
-              >
-                <article className="group relative flex h-full min-h-52.5 sm:min-h-58.75 w-full flex-col justify-between overflow-hidden rounded-[20px] border border-[#CD4A52]/40 bg-linear-to-br from-[#2d0c10]/74 via-[#1a080a]/80 to-[#120709]/84 p-5 sm:p-6 text-left backdrop-blur-md shadow-[0_16px_40px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,215,210,0.14)] transition-all duration-300 hover:-translate-y-1 hover:border-[#DC5849]/75 hover:shadow-[0_20px_48px_rgba(149,28,36,0.38),inset_0_1px_0_rgba(255,215,210,0.22)]">
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-[#DC5849]/70 to-transparent opacity-65 transition-opacity group-hover:opacity-100"
-                  />
+            <Swiper
+              onSwiper={(swiper) => {
+                swiperRef.current = swiper;
+              }}
+              onSlideChange={(swiper) => setActiveIndex(swiper.realIndex)}
+              modules={[Autoplay, EffectCoverflow]}
+              effect="coverflow"
+              centeredSlides
+              slidesPerView="auto"
+              loop
+              grabCursor
+              autoplay={
+                prefersReducedMotion
+                  ? false
+                  : {
+                      delay: 3500,
+                      disableOnInteraction: false,
+                      pauseOnMouseEnter: true,
+                    }
+              }
+              coverflowEffect={{
+                rotate: 18,
+                stretch: 0,
+                depth: 150,
+                modifier: 1,
+                slideShadows: false,
+              }}
+              className="bg-transparent !overflow-visible"
+              aria-label="SpaceCon 2027 Events Carousel"
+            >
+              {FIXED_EVENTS.map((event) => {
+                const format = event.name.match(/\(([^()]*)\)$/)?.[1];
+                const title = event.name.replace(/\s*\([^()]*\)$/, "");
 
-                  <div>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-display text-xs tracking-[0.22em] uppercase text-[#DC5849]">
+                return (
+                  <SwiperSlide
+                    key={event.id}
+                    role="group"
+                    aria-label={`Event ${event.id} of ${FIXED_EVENTS.length}`}
+                    className="!h-[320px] !w-[min(82vw,350px)] sm:!h-[350px]"
+                  >
+                    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/20 bg-[linear-gradient(145deg,rgba(43,20,24,0.96),rgba(17,15,20,0.94)_70%)] p-6 text-left shadow-[0_18px_48px_rgba(0,0,0,0.4)] backdrop-blur-md transition duration-300 sm:p-7">
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent via-[#F08A78]/80 to-transparent"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-3 -top-8 font-display text-[130px] font-semibold leading-none text-white/[0.04]"
+                      >
                         {String(event.id).padStart(2, "0")}
-                      </span>
-                      <span className="rounded-full border border-[#DC5849]/40 bg-[#DC5849]/15 px-2.5 py-0.5 font-sans text-[10px] tracking-[0.12em] uppercase text-summer-blush/90">
-                        Day {event.day}
-                      </span>
-                    </div>
+                      </div>
 
-                    <h3 className="mt-4 font-display text-lg sm:text-[19px] font-medium tracking-wider text-gossamer leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                      {event.name}
-                    </h3>
-                  </div>
+                      <div className="relative">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="font-sans text-[10px] font-medium tracking-[0.2em] uppercase text-[#F08A78]">
+                            Event {String(event.id).padStart(2, "0")}
+                          </span>
+                          <span className="rounded-full border border-white/20 bg-white/[0.07] px-3 py-1 font-sans text-[10px] tracking-[0.12em] uppercase text-gossamer/90">
+                            {EVENT_DAYS[event.day].label}
+                          </span>
+                        </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-white/15 pt-3">
-                    <p className="font-sans text-[10.5px] tracking-widest uppercase text-summer-blush/75">
-                      SpaceCon 2027 · Nakshatra
-                    </p>
-                  </div>
-                </article>
-              </div>
-            ))}
+                        <h3 className="mt-10 max-w-[18ch] font-display text-xl font-medium leading-snug tracking-wide text-gossamer sm:text-2xl">
+                          {title}
+                        </h3>
+                        {format && (
+                          <p className="mt-2 font-sans text-xs tracking-wide text-summer-blush/70">
+                            {format}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="relative mt-8 border-t border-white/15 pt-4">
+                        <p className="font-sans text-[10px] tracking-[0.16em] uppercase text-summer-blush/65">
+                          {EVENT_DAYS[event.day].date}
+                        </p>
+                      </div>
+                    </article>
+                  </SwiperSlide>
+                );
+              })}
+            </Swiper>
           </div>
 
-          {/* Carousel Controls: Prev / Counter & Progress Dots / Next */}
-          <div className="mt-6 flex items-center justify-between gap-4">
+          <div className="mx-auto mt-3 flex w-full max-w-3xl justify-between items-center gap-2 sm:mt-4 sm:gap-4">
             <button
               type="button"
-              onClick={() => scrollByCard(-1)}
-              disabled={!canPrev}
+              onClick={() => swiperRef.current?.slidePrev()}
               aria-label="Previous event"
-              className="inline-flex h-10 w-10 sm:h-11 sm:w-11 cursor-pointer items-center justify-center rounded-full border border-[#DC5849]/55 bg-[#1a0c0f]/80 text-gossamer backdrop-blur-sm transition-all hover:border-[#DC5849] hover:bg-[#953F4A]/50 disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#F08A78]/65 bg-[#5C2024]/80 text-gossamer shadow-[0_0_20px_rgba(240,138,120,0.16)] transition hover:scale-105 hover:border-[#FFC0A9] hover:bg-[#953F4A] hover:shadow-[0_0_26px_rgba(240,138,120,0.3)] active:scale-95 sm:size-11"
             >
-              <ChevronLeft className="size-5" aria-hidden="true" />
+              <ChevronLeft className="size-5 sm:size-6" aria-hidden="true" />
             </button>
 
-            <div className="flex flex-1 flex-col items-center gap-2.5">
-              <span className="font-display text-[11px] tracking-[0.22em] uppercase text-summer-blush/80">
-                {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                {String(FIXED_EVENTS.length).padStart(2, "0")}
-              </span>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                {FIXED_EVENTS.map((event, idx) => (
-                  <button
-                    key={event.id}
-                    type="button"
-                    onClick={() => scrollToIndex(idx)}
-                    aria-label={`Go to event ${event.id}: ${event.name}`}
-                    className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                      idx === activeIndex
-                        ? "w-6 bg-[#DC5849] shadow-[0_0_8px_#DC5849]"
-                        : "w-2 bg-gossamer/40 hover:bg-gossamer/75"
+            <div
+              role="group"
+              aria-label="Choose an event"
+              className="flex min-w-0 gap-1 items-center"
+            >
+              {FIXED_EVENTS.map((event, index) => (
+                <button
+                  key={event.id}
+                  type="button"
+                  onClick={() => swiperRef.current?.slideToLoop(index)}
+                  aria-label={`Go to event ${event.id}: ${event.name}`}
+                  aria-current={index === activeIndex ? "true" : undefined}
+                  className="group flex h-6 min-w-0 flex-1 cursor-pointer items-center justify-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`size-2 rounded-full transition-all duration-300 sm:size-2.5 ${
+                      index === activeIndex
+                        ? "scale-125 bg-[#F08A78] shadow-[0_0_10px_rgba(240,138,120,0.65)]"
+                        : "bg-gossamer/35 group-hover:scale-125 group-hover:bg-[#F08A78]/80"
                     }`}
                   />
-                ))}
-              </div>
+                </button>
+              ))}
             </div>
 
             <button
               type="button"
-              onClick={() => scrollByCard(1)}
-              disabled={!canNext}
+              onClick={() => swiperRef.current?.slideNext()}
               aria-label="Next event"
-              className="inline-flex h-10 w-10 sm:h-11 sm:w-11 cursor-pointer items-center justify-center rounded-full border border-[#DC5849]/55 bg-[#1a0c0f]/80 text-gossamer backdrop-blur-sm transition-all hover:border-[#DC5849] hover:bg-[#953F4A]/50 disabled:cursor-not-allowed disabled:opacity-35"
+              className="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#F08A78]/65 bg-[#5C2024]/80 text-gossamer shadow-[0_0_20px_rgba(240,138,120,0.16)] transition hover:scale-105 hover:border-[#FFC0A9] hover:bg-[#953F4A] hover:shadow-[0_0_26px_rgba(240,138,120,0.3)] active:scale-95 sm:size-11"
             >
-              <ChevronRight className="size-5" aria-hidden="true" />
+              <ChevronRight className="size-5 sm:size-6" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Link to Day-wise Events Page */}
-        <Link
+        {/* <Link
           href="/events"
-          className="mt-10 group inline-flex items-center gap-2 rounded-full border border-[#DC5849]/65 bg-[#1a0c0f]/75 px-8 py-3 font-display text-xs tracking-[0.2em] uppercase text-gossamer backdrop-blur-sm transition-all hover:border-[#DC5849] hover:bg-[#953F4A]/55 shadow-[0_0_28px_rgba(205,74,82,0.28)]"
+          className="group mt-8 inline-flex items-center gap-2 rounded-full border border-[#F08A78]/45 bg-[#1a0c0f]/65 px-7 py-3 font-display text-[11px] tracking-[0.18em] uppercase text-gossamer backdrop-blur-sm transition hover:border-[#F08A78]/80 hover:bg-[#953F4A]/45 sm:mt-10"
         >
           More Events
           <ArrowUpRight
             className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             aria-hidden="true"
           />
-        </Link>
+        </Link> */}
       </div>
 
       {/* Bottom Atmospheric Fade into Oceanic Section */}

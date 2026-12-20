@@ -143,3 +143,34 @@
     animation: none;
   }
 }
+
+.spacecon-events-swiper .swiper {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
+}
+
+.core-team-scroll {
+  scrollbar-color: rgb(214 168 78 / 55%) transparent;
+  scrollbar-width: thin;
+}
+
+.core-team-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.core-team-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(214 168 78 / 50%);
+}

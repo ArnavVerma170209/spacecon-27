@@ -9,7 +9,7 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/events", label: "Events" },
   { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact Us" },
+  { href: "/contact-us", label: "Contact Us" },
 ];
 
 const mobileLinks = [...links, { href: "/", label: "Register" }];
@@ -18,7 +18,7 @@ const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="px-4 sm:px-0 fixed top-0 z-100 flex w-full justify-center">
+    <header className="fixed top-0 z-[9999] flex w-full justify-center px-4 sm:px-0">
       <div className="relative isolate mt-4 flex h-18 w-full max-w-5xl items-center justify-between rounded-md px-4 text-foreground">
         <div
           className="pointer-events-none absolute inset-0 z-0 rounded-md bg-black/10 backdrop-blur-lg"
