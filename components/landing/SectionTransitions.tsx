@@ -13,7 +13,7 @@ export function HeroToWindTransition() {
     >
       <div className="relative w-full aspect-2000/750 mask-[linear-gradient(to_bottom,black_0%,black_78%,transparent_100%)]">
         <Image
-          src="/landing/transitions/space-to-wind.png "
+          src="/landing/transitions/space-to-wind.png"
           alt=""
           fill
           priority
