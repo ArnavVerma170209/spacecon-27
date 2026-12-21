@@ -47,7 +47,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "SpaceCon 2027 | Nakshatra NSUT",
+  title: "SpaceCon 2027",
   description:
     "SpaceCon is NSUT's annual Space Science and Technology conclave hosted by Nakshatra - The Astronomy and Mathematics Society of NSUT.",
 };

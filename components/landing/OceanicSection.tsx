@@ -80,12 +80,12 @@ export function OceanicSection() {
           >
             Our Sponsors
           </h2>
-          <p className="mx-auto mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#e2f5fa] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-base">
+          {/* <p className="mx-auto mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#e2f5fa] drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] sm:text-base">
             The partners helping us bring a universe of ideas to life.
-          </p>
+          </p> */}
         </header>
 
-        <div className="grid w-full max-w-xl grid-cols-2 gap-3 sm:gap-5">
+        {/* <div className="grid w-full max-w-xl grid-cols-2 gap-3 sm:gap-5">
           {[
             {
               label: "Sponsor placeholder 1",
@@ -123,6 +123,9 @@ export function OceanicSection() {
               </p>
             </article>
           ))}
+        </div> */}
+        <div className="text-4xl font-cinzel mt-20 ">
+          Revealing Soon
         </div>
       </div>
     </section>

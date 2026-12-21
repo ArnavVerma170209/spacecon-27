@@ -95,7 +95,7 @@ const Hero = () => {
         aria-hidden="true"
       >
         <Image
-          src="/moon.png"
+          src="/moon.webp"
           alt=""
           width={1440}
           height={960}
@@ -104,7 +104,7 @@ const Hero = () => {
       </motion.div>
 
       <Image
-        src="/astronaut.png"
+        src="/astronaut.webp"
         alt=""
         width={1332}
         height={1418}
